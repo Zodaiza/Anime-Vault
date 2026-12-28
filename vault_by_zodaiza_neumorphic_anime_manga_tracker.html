@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vault by Zodaiza — Anime &amp; Manga Tracker</title>
+  <!-- Minimal geometric Zodaiza Vault SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23181a20'/%3E%3Cpath d='M18 18h14l12 14-12 14H18l12-14-12-14z' fill='none' stroke='%23FF2800' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M35 18h11v28H35' fill='none' stroke='%23e8edf5' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =====================================================================
+       SOFT NEUMORPHIC DESIGN TOKENS
+       Default: Midnight Dark (#181a20) with Ferrari Red (#FF2800) accent
+       ===================================================================== */
+    :root {
+      --accent: #FF2800;
+      --accent-soft: rgba(255, 40, 0, 0.14);
+      --accent-glow: rgba(255, 40, 0, 0.38);
+      --glow-mult: 0.55;
+
+      /* Midnight Dark Neumorphism */
+      --bg: #181a20;
+      --surface: #181a20;
+      --surface-alt: #1f222a;
+      --text: #eef2f7;
+      --text-muted: #94a0b2;
+      --text-subtle: #5c6678;
+      --shadow-dark: #0c0e12;
+      --shadow-light: #242832;
+      --glass-bg: rgba(24, 26, 32, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --divider: rgba(148, 163, 184, 0.14);
+      --ring-track: #232732;
+      --dot-color: rgba(255, 255, 255, 0.055);
+
+      --neu-out: 8px 8px 18px var(--shadow-dark), -8px -8px 18px var(--shadow-light);
+      --neu-out-sm: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+      --neu-out-lg: 12px 12px 26px var(--shadow-dark), -12px -12px 26px var(--shadow-light);
+      --neu-in: inset 5px 5px 11px var(--shadow-dark), inset -5px -5px 11px var(--shadow-light);
+      --neu-in-sm: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+
+      /* Status Palette */
+      --st-active: #3b82f6;
+      --st-hold: #eab308;
+      --st-plan: #8b5cf6;
+      --st-done: #10b981;
+      --st-drop: #ef4444;
+    }
+
+    html[data-theme="light"] {
+      --bg: #e8ecf2;
+      --surface: #e8ecf2;
+      --surface-alt: #f0f3f8;
+      --text: #1b2230;
+      --text-muted: #586579;
+      --text-subtle: #8b98ac;
+      --shadow-dark: #c5ccd8;
+      --shadow-light: #ffffff;
+      --glass-bg: rgba(232, 236, 242, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --divider: rgba(100, 116, 139, 0.16);
+      --ring-track: #d5dce7;
+      --dot-color: rgba(27, 34, 48, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-mono-hud {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Subtle Ambient Glow */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(620px circle at 8% 4%, var(--accent-soft), transparent 58%),
+        radial-gradient(520px circle at 92% 94%, var(--accent-soft), transparent 58%);
+      opacity: var(--glow-mult);
+      transition: opacity 0.35s ease;
+    }
+
+    .app-shell { position: relative; z-index: 1; }
+
+    /* Neumorphic Primitives */
+    .neu-card {
+      background: var(--surface);
+      border-radius: 26px;
+      box-shadow: var(--neu-out);
+      transition: box-shadow 0.25s ease, background-color 0.35s ease;
+    }
+    .neu-card-sm {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: var(--neu-out-sm);
+    }
+    .neu-inset {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--neu-in);
+    }
+    .neu-inset-sm {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: var(--neu-in-sm);
+    }
+    .neu-btn {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      box-shadow: var(--neu-out-sm);
+      border: 1px solid var(--glass-border);
+      transition: box-shadow 0.14s ease, transform 0.12s ease, color 0.18s ease;
+      cursor: pointer;
+      user-select: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .neu-btn:hover { color: var(--accent); }
+    .neu-btn:active { box-shadow: var(--neu-in-sm); transform: scale(0.96); }
+
+    .neu-btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 5px 5px 14px var(--shadow-dark), -3px -3px 10px var(--shadow-light), 0 0 18px var(--accent-glow);
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, filter 0.16s ease;
+    }
+    .neu-btn-accent:hover { filter: brightness(1.08); }
+    .neu-btn-accent:active { transform: scale(0.96); }
+
+    .neu-pill-active {
+      box-shadow: var(--neu-in-sm);
+      color: var(--accent) !important;
+      font-weight: 700;
+    }
+
+    .neu-input {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 14px;
+      box-shadow: var(--neu-in-sm);
+      border: 1px solid transparent;
+      outline: none;
+      min-height: 44px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .neu-input:focus {
+      border-color: var(--accent);
+      box-shadow: var(--neu-in-sm), 0 0 0 3px var(--accent-soft);
+    }
+    .neu-input::placeholder { color: var(--text-subtle); }
+
+    /* Tactile Day / Night Switch */
+    .theme-switch {
+      width: 58px;
+      height: 32px;
+      border-radius: 9999px;
+      background: var(--surface);
+      box-shadow: var(--neu-in-sm);
+      position: relative;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      flex-shrink: 0;
+    }
+    .theme-switch-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 2px 2px 5px var(--shadow-dark), 0 0 10px var(--accent-glow);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html[data-theme="dark"] .theme-switch-thumb { transform: translateX(26px); }
+
+    /* Collapsible Search */
+    .search-collapse {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: width 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease;
+    }
+    .search-collapse.open {
+      width: min(230px, 52vw);
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       3-SLOT FLOATING BOTTOM DOCK + BOUNCY LIQUID WAVE "+" ORB
+       ===================================================================== */
+    .dock-wrap {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: calc(100% - 28px);
+      max-width: 380px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .dock-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      height: 64px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--neu-out-lg);
+    }
+    .dock-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 48px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .dock-tab.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--neu-in-sm);
+    }
+    .dock-center-slot {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      height: 100%;
+    }
+
+    /* Bouncy Hovering Liquid "+" Orb directly ABOVE the center Dashboard slot */
+    @keyframes bouncyFloat {
+      0%   { transform: translateX(-50%) translateY(0px) scale(1); }
+      28%  { transform: translateX(-50%) translateY(-12px) scale(1.04, 0.97); }
+      52%  { transform: translateX(-50%) translateY(-3px) scale(0.98, 1.03); }
+      74%  { transform: translateX(-50%) translateY(-9px) scale(1.02, 0.99); }
+      100% { transform: translateX(-50%) translateY(0px) scale(1); }
+    }
+    @keyframes waveFlowA {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes waveFlowB {
+      0%   { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes waveBob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-5px); }
+    }
+
+    .liquid-orb-btn {
+      position: absolute;
+      left: 50%;
+      bottom: 54px;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 2px solid var(--glass-border);
+      box-shadow:
+        0 12px 26px var(--shadow-dark),
+        -4px -4px 12px var(--shadow-light),
+        0 0 24px var(--accent-glow),
+        inset 0 2px 6px rgba(255,255,255,0.22);
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bouncyFloat 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+      z-index: 45;
+      transition: box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .liquid-orb-btn:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        0 16px 32px var(--shadow-dark),
+        0 0 32px var(--accent-glow),
+        inset 0 2px 8px rgba(255,255,255,0.3);
+    }
+    .liquid-orb-btn:active {
+      animation-play-state: paused;
+      transform: translateX(-50%) scale(0.92);
+    }
+    .liquid-clip {
+      position: absolute;
+      inset: 3px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+    .liquid-level {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 68%;
+      animation: waveBob 4.2s ease-in-out infinite;
+    }
+    .liquid-wave-svg {
+      position: absolute;
+      top: -16px;
+      left: 0;
+      width: 200%;
+      height: 22px;
+      display: block;
+    }
+    .liquid-wave-back {
+      opacity: 0.55;
+      animation: waveFlowB 5.2s linear infinite;
+    }
+    .liquid-wave-front {
+      opacity: 0.92;
+      animation: waveFlowA 3.4s linear infinite;
+    }
+    .liquid-fill-body {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent) 100%);
+      opacity: 0.9;
+    }
+    .liquid-orb-gloss {
+      position: absolute;
+      top: 6px;
+      left: 12px;
+      right: 12px;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+    .liquid-plus-icon {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45));
+    }
+
+    /* =====================================================================
+       DASHBOARD SHOWCASE FX (Magic Crest, Halftone, Swaying Town)
+       ===================================================================== */
+    @keyframes crestSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .magic-crest {
+      animation: crestSpin 28s linear infinite;
+      transform-origin: center;
+    }
+    .manga-halftone {
+      background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+      background-size: 10px 10px;
+    }
+    .speech-badge {
+      position: relative;
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 900;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      box-shadow: var(--neu-out-sm);
+    }
+    .speech-badge::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 10px;
+      height: 10px;
+      background: var(--text);
+      transform: rotate(45deg);
+      border-radius: 1px;
+    }
+
+    @keyframes swayGrass {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @keyframes lanternFlicker {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.52; }
+    }
+    .grass-blade { transform-origin: bottom center; animation: swayGrass 3.2s ease-in-out infinite; }
+    .grass-blade.alt { animation-delay: -1.4s; animation-duration: 3.9s; }
+    .lantern-glow { animation: lanternFlicker 2.4s ease-in-out infinite; }
+
+    /* =====================================================================
+       BUBBLE / SPHERE HONEYCOMB GRID (Apple Watch Inspired)
+       ===================================================================== */
+    .sphere-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 18px 14px;
+      justify-items: center;
+    }
+    @media (min-width: 640px) {
+      .sphere-grid {
+        grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+        gap: 22px 18px;
+      }
+    }
+    .sphere-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      padding: 4px;
+      width: 100%;
+      max-width: 132px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .sphere-item:hover { transform: translateY(-4px) scale(1.04); }
+    .sphere-item:active { transform: scale(0.95); }
+
+    .sphere-outer {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 9999px;
+      background: var(--surface);
+      box-shadow: var(--neu-out);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px;
+    }
+    @media (min-width: 640px) {
+      .sphere-outer { width: 106px; height: 106px; padding: 8px; }
+    }
+    .sphere-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .sphere-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      box-shadow: var(--neu-in-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .sphere-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--surface);
+      box-shadow: var(--neu-in-sm);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 70%, #ffffff) 100%);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes indeterminateSlide {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(250%); }
+    }
+    .progress-indeterminate {
+      width: 40%;
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      animation: indeterminateSlide 2.2s ease-in-out infinite;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 12, 18, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    /* Toast with Undo */
+    .toast-wrap {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: 16px;
+      left: 16px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--neu-out);
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 100%;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--text-subtle);
+      border-radius: 20px;
+      box-shadow: var(--neu-in-sm);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .drop-zone.dragover { border-color: var(--accent); transform: scale(1.01); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--shadow-dark); border-radius: 9999px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-wrap"></div>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-40">
+      <!-- HEADER -->
+      <header class="flex items-center justify-between gap-2 mb-6">
+        <button type="button" id="brandHomeBtn" class="flex items-center gap-3 text-left bg-transparent border-none cursor-pointer p-0 shrink-0">
+          <div class="neu-card-sm w-11 h-11 rounded-[16px] flex items-center justify-center">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M18 18h14l12 14-12 14H18l12-14-12-14z" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M35 18h11v28H35" stroke="var(--text)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">Vault</h1>
+            <p class="text-[10px] sm:text-[11px] font-medium mt-0.5 font-mono-hud" style="color: var(--text-muted);">by Zodaiza</p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <!-- Collapsible Search -->
+          <div class="flex items-center gap-1.5">
+            <div id="searchWrap" class="search-collapse">
+              <input id="searchInput" type="text" placeholder="Search titles..." class="neu-input w-full px-3.5 py-2 text-xs" />
+            </div>
+            <button id="searchToggleBtn" type="button" class="neu-btn w-11 h-11 rounded-full" aria-label="Search">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+          </div>
+
+          <!-- Day / Night Switch -->
+          <button id="themeToggle" type="button" class="theme-switch" aria-label="Toggle Light/Dark mode" title="Day / Night">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2.4"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span class="theme-switch-thumb"></span>
+          </button>
+
+          <!-- Settings Gear -->
+          <button id="openSettingsBtn" type="button" class="neu-btn w-11 h-11 rounded-full" aria-label="Settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- =================================================================
+           VIEW 1: DASHBOARD (Single-Active Showcase + Isekai Town Diorama)
+           ================================================================= -->
+      <section id="viewDashboard" class="space-y-6">
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <span class="font-mono-hud text-[11px] font-bold tracking-widest uppercase" style="color: var(--accent);">DASH///ACTIVE_SLOT</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Currently Active</h2>
+          </div>
+          <span class="neu-inset-sm px-3 py-1.5 text-[11px] font-mono-hud font-bold" id="dashSyncCount" style="color: var(--text-muted);">0/0</span>
+        </div>
+
+        <!-- 2 Showcase Cards (stack cleanly on mobile) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- ANIME: Guild Quest / Now Airing -->
+          <div id="dashAnimeCard" class="neu-card p-5 sm:p-6 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- MANGA: Mana Scroll / Grimoire -->
+          <div id="dashMangaCard" class="neu-card manga-halftone p-5 sm:p-6 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Miniature Soft-Neumorphic Isekai Town Diorama SVG -->
+        <div class="neu-card p-4 sm:p-5 overflow-hidden">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="font-mono-hud text-[10px] sm:text-[11px] font-bold uppercase tracking-widest" style="color: var(--text-muted);">GUILD_DISTRICT // ISEKAI_OUTPOST</span>
+            <span class="text-[11px] font-semibold" style="color: var(--accent);">異世界町</span>
+          </div>
+          <div class="neu-inset rounded-2xl overflow-hidden pt-2">
+            <svg viewBox="0 0 800 175" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" aria-label="Miniature Isekai Guild Town Diorama">
+              <defs>
+                <linearGradient id="skyTint" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--surface-alt)" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.08"/>
+                </linearGradient>
+                <radialGradient id="lanternHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.65"/>
+                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="800" height="175" fill="url(#skyTint)"/>
+
+              <!-- Distant soft hills -->
+              <path d="M0 140 Q140 92 290 132 T590 125 T800 138 L800 175 L0 175 Z" fill="var(--shadow-dark)" opacity="0.22"/>
+              <path d="M0 148 Q200 112 410 142 T800 145 L800 175 L0 175 Z" fill="var(--surface-alt)" opacity="0.55"/>
+
+              <!-- WATCHTOWER (Left) -->
+              <g transform="translate(86, 48)">
+                <rect x="14" y="34" width="46" height="72" rx="4" fill="var(--surface)" stroke="var(--divider)" stroke-width="1.5"/>
+                <polygon points="4,38 37,4 70,38" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+                <line x1="37" y1="4" x2="37" y2="-10" stroke="var(--text-muted)" stroke-width="2"/>
+                <path d="M37 -10 L54 -4 L37 2 Z" fill="var(--accent)"/>
+                <rect x="30" y="50" width="14" height="18" rx="7" fill="var(--accent)" opacity="0.72" class="lantern-glow"/>
+                <rect x="28" y="84" width="18" height="22" rx="3" fill="var(--shadow-dark)" opacity="0.6"/>
+              </g>
+
+              <!-- TAVERN / COTTAGE (Left-Center) -->
+              <g transform="translate(198, 78)">
+                <rect x="8" y="28" width="96" height="50" rx="5" fill="var(--surface)" stroke="var(--divider)" stroke-width="1.5"/>
+                <polygon points="0,30 56,0 112,30" fill="var(--surface-alt)" stroke="var(--text-subtle)" stroke-width="1.5"/>
+                <rect x="22" y="42" width="18" height="16" rx="3" fill="var(--accent)" opacity="0.55"/>
+                <rect x="70" y="42" width="18" height="16" rx="3" fill="var(--accent)" opacity="0.55"/>
+                <rect x="46" y="50" width="18" height="28" rx="9" fill="var(--shadow-dark)" opacity="0.65"/>
+                <!-- Chimney -->
+                <rect x="82" y="2" width="14" height="22" rx="2" fill="var(--surface)" stroke="var(--divider)" stroke-width="1.2"/>
+              </g>
+
+              <!-- ADVENTURER'S GUILD HALL (Center Hero Building) -->
+              <g transform="translate(335, 36)">
+                <!-- Wings -->
+                <rect x="0" y="48" width="46" height="72" rx="4" fill="var(--surface)" stroke="var(--divider)" stroke-width="1.5"/>
+                <rect x="134" y="48" width="46" height="72" rx="4" fill="var(--surface)" stroke="var(--divider)" stroke-width="1.5"/>
+                <polygon points="-6,50 23,24 52,50" fill="var(--surface-alt)" stroke="var(--text-subtle)" stroke-width="1.4"/>
+                <polygon points="128,50 157,24 186,50" fill="var(--surface-alt)" stroke="var(--text-subtle)" stroke-width="1.4"/>
+                <!-- Main Hall -->
+                <rect x="36" y="34" width="108" height="86" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" stroke-opacity="0.6"/>
+                <polygon points="24,36 90,0 156,36" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.8"/>
+                <!-- Guild Banner -->
+                <rect x="80" y="42" width="20" height="28" rx="3" fill="var(--accent)" opacity="0.85"/>
+                <polygon points="80,70 90,62 100,70" fill="var(--surface)"/>
+                <!-- Glowing Hall Windows -->
+                <rect x="50" y="50" width="16" height="22" rx="8" fill="var(--accent)" opacity="0.7" class="lantern-glow"/>
+                <rect x="114" y="50" width="16" height="22" rx="8" fill="var(--accent)" opacity="0.7" class="lantern-glow"/>
+                <!-- Double Arched Door -->
+                <path d="M72 120 V96 A18 18 0 0 1 108 96 V120 Z" fill="var(--shadow-dark)" opacity="0.75"/>
+                <line x1="90" y1="78" x2="90" y2="120" stroke="var(--divider)" stroke-width="1.5"/>
+              </g>
+
+              <!-- MANA LANTERN POST (Right-Center) -->
+              <g transform="translate(566, 86)">
+                <circle cx="10" cy="14" r="24" fill="url(#lanternHalo)" class="lantern-glow"/>
+                <rect x="8" y="20" width="4" height="50" rx="2" fill="var(--text-muted)"/>
+                <circle cx="10" cy="14" r="7" fill="var(--accent)" class="lantern-glow"/>
+              </g>
+
+              <!-- SMALL SHOP / SHRINE (Right) -->
+              <g transform="translate(612, 82)">
+                <rect x="8" y="26" width="82" height="46" rx="5" fill="var(--surface)" stroke="var(--divider)" stroke-width="1.5"/>
+                <polygon points="0,28 49,4 98,28" fill="var(--surface-alt)" stroke="var(--text-subtle)" stroke-width="1.5"/>
+                <rect x="24" y="42" width="20" height="30" rx="3" fill="var(--shadow-dark)" opacity="0.6"/>
+                <rect x="56" y="40" width="18" height="14" rx="3" fill="var(--accent)" opacity="0.6"/>
+              </g>
+
+              <!-- Ground base -->
+              <rect x="0" y="152" width="800" height="23" fill="var(--surface)" stroke="var(--divider)" stroke-width="1"/>
+
+              <!-- Swaying Grass Tufts -->
+              <g stroke="#10b981" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75">
+                <path class="grass-blade" d="M40 154 Q36 142 32 138"/>
+                <path class="grass-blade alt" d="M46 154 Q50 140 54 136"/>
+                <path class="grass-blade" d="M168 154 Q165 143 160 138"/>
+                <path class="grass-blade alt" d="M174 154 Q179 144 184 140"/>
+                <path class="grass-blade" d="M312 154 Q309 143 305 138"/>
+                <path class="grass-blade alt" d="M532 154 Q535 142 540 138"/>
+                <path class="grass-blade" d="M540 154 Q544 144 548 140"/>
+                <path class="grass-blade alt" d="M726 154 Q722 141 718 136"/>
+                <path class="grass-blade" d="M734 154 Q739 143 744 138"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 2: ANIME TAB (Video Icon)
+           ================================================================= -->
+      <section id="viewAnime" class="hidden space-y-5">
+        <!-- Cyber-stencil Analysis HUD -->
+        <div id="animeHud" class="neu-card p-4 sm:p-5 font-mono-hud"></div>
+
+        <!-- Status Filter Pills -->
+        <div id="animeFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Bubble/Sphere Honeycomb Grid -->
+        <div id="animeSphereGrid" class="sphere-grid pt-2"></div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 3: MANGA TAB (Book Icon)
+           ================================================================= -->
+      <section id="viewManga" class="hidden space-y-5">
+        <!-- Cyber-stencil Analysis HUD -->
+        <div id="mangaHud" class="neu-card p-4 sm:p-5 font-mono-hud"></div>
+
+        <!-- Status Filter Pills -->
+        <div id="mangaFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Bubble/Sphere Honeycomb Grid -->
+        <div id="mangaSphereGrid" class="sphere-grid pt-2"></div>
+      </section>
+    </main>
+
+    <!-- =================================================================
+         3-SLOT FLOATING BOTTOM DOCK + BOUNCY LIQUID "+" ORB
+         Anime (left) | Dashboard (center, with hovering + orb above) | Manga (right)
+         ================================================================= -->
+    <nav class="dock-wrap" aria-label="Main navigation">
+      <div class="dock-bar">
+        <!-- Left Slot: Anime (Video icon) -->
+        <button type="button" class="dock-tab" data-view="anime">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3"/></svg>
+          <span>Anime</span>
+        </button>
+
+        <!-- Center Slot: Dashboard + Bouncy Liquid "+" Orb directly above -->
+        <div class="dock-center-slot">
+          <button type="button" id="liquidPlusOrb" class="liquid-orb-btn" aria-label="Add new Anime or Manga" title="Add Anime / Manga">
+            <span class="liquid-clip">
+              <span class="liquid-level">
+                <!-- Back sinusoidal wave -->
+                <svg class="liquid-wave-svg liquid-wave-back" viewBox="0 0 240 24" preserveAspectRatio="none">
+                  <path d="M0 12 Q30 2 60 12 T120 12 T180 12 T240 12 V24 H0 Z" fill="var(--accent)"/>
+                </svg>
+                <!-- Front sinusoidal wave -->
+                <svg class="liquid-wave-svg liquid-wave-front" viewBox="0 0 240 24" preserveAspectRatio="none">
+                  <path d="M0 12 Q30 22 60 12 T120 12 T180 12 T240 12 V24 H0 Z" fill="var(--accent)"/>
+                </svg>
+                <span class="liquid-fill-body"></span>
+              </span>
+              <span class="liquid-orb-gloss"></span>
+            </span>
+            <svg class="liquid-plus-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+
+          <button type="button" class="dock-tab active w-full" data-view="dashboard">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Dashboard</span>
+          </button>
+        </div>
+
+        <!-- Right Slot: Manga (Book icon) -->
+        <button type="button" class="dock-tab" data-view="manga">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Manga</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =================================================================
+         UNIFIED ADD / EDIT MODAL (Anime, Manga, or Both + Auto-Fetch)
+         ================================================================= -->
+    <div id="entryModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="neu-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="modalTitle" class="text-lg font-extrabold">Add Entry</h2>
+          <button id="closeModalBtn" type="button" class="neu-btn w-11 h-11 rounded-full text-sm">✕</button>
+        </div>
+
+        <form id="entryForm" class="space-y-4">
+          <input type="hidden" id="fId" />
+
+          <!-- Cover Preview + Upload / Auto-Fetch -->
+          <div class="flex items-center gap-4">
+            <div class="sphere-outer shrink-0" style="width:82px;height:82px;padding:6px;">
+              <div class="sphere-inner">
+                <img id="fCoverPreview" src="" alt="" class="hidden" />
+                <span id="fCoverPlaceholder" class="text-lg font-extrabold" style="color:var(--text-subtle);">?</span>
+              </div>
+            </div>
+            <div class="flex-1 space-y-2">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="autoFetchBtn" class="neu-btn-accent px-3.5 py-2 text-xs font-bold gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  Auto-Fetch
+                </button>
+                <label class="neu-btn px-3.5 py-2 text-xs font-bold cursor-pointer">
+                  <input id="fCoverUpload" type="file" accept="image/*" class="hidden" />
+                  Upload
+                </label>
+                <button type="button" id="fClearCoverBtn" class="neu-btn px-3 py-2 text-xs font-bold" title="Remove cover">✕</button>
+              </div>
+              <p id="fetchStatus" class="text-[10px] font-mono-hud" style="color: var(--text-muted);">AniList GraphQL → Jikan fallback (6s timeout)</p>
+            </div>
+          </div>
+
+          <!-- Title & Native Japanese Title -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">Title *</label>
+              <input id="fTitle" required type="text" placeholder="e.g., Overgeared, ONE PIECE..." class="neu-input w-full px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">Native Japanese Title (optional)</label>
+              <input id="fNativeTitle" type="text" placeholder="Auto-filled via Auto-Fetch..." class="neu-input w-full px-3.5 py-2 text-xs" />
+            </div>
+          </div>
+
+          <!-- Format Toggle -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="toggleAnimeBtn" class="neu-btn py-2.5 text-xs font-bold gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3"/></svg>
+              Anime
+            </button>
+            <button type="button" id="toggleMangaBtn" class="neu-btn py-2.5 text-xs font-bold gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Manga
+            </button>
+          </div>
+
+          <!-- ANIME FIELDS -->
+          <div id="animeSection" class="neu-inset-sm p-4 rounded-2xl space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--accent);">Anime Progress</span>
+              <button type="button" id="modalBumpEpBtn" class="neu-btn px-3 py-1.5 text-xs font-bold" style="color:var(--accent);min-height:36px;">+1 Ep</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Season / Arc Name</label>
+                <input id="fAnimeSeason" type="text" placeholder="e.g., Season 1, Part 2" class="neu-input w-full px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Status</label>
+                <select id="fAnimeStatus" class="neu-input w-full px-2.5 py-2 text-xs cursor-pointer">
+                  <option value="watching">Watching (Active)</option>
+                  <option value="on_hold">On Hold</option>
+                  <option value="plan_to_watch">Planned</option>
+                  <option value="completed">Completed</option>
+                  <option value="dropped">Dropped</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Current Episode</label>
+                <input id="fAnimeEp" type="number" min="0" value="0" class="neu-input w-full px-3 py-2 text-xs tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Total (optional)</label>
+                <input id="fAnimeTotal" type="number" min="0" placeholder="Ongoing" class="neu-input w-full px-3 py-2 text-xs tabular-nums" />
+              </div>
+            </div>
+            <!-- Nested Seasons / Arcs Accordion -->
+            <div class="pt-2 border-t" style="border-color: var(--divider);">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold">Nested Seasons / Arcs</span>
+                <button type="button" id="addArcBtn" class="neu-btn px-2.5 py-1 text-[10px] font-bold" style="min-height:32px;">+ Add Arc</button>
+              </div>
+              <div id="arcsList" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- MANGA FIELDS -->
+          <div id="mangaSection" class="neu-inset-sm p-4 rounded-2xl space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--st-active);">Manga Progress</span>
+              <button type="button" id="modalBumpChBtn" class="neu-btn px-3 py-1.5 text-xs font-bold" style="color:var(--st-active);min-height:36px;">+1 Ch</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Chapter</label>
+                <input id="fMangaCh" type="number" min="0" value="0" class="neu-input w-full px-2.5 py-2 text-xs tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Total</label>
+                <input id="fMangaTotal" type="number" min="0" placeholder="Ongoing" class="neu-input w-full px-2.5 py-2 text-xs tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Status</label>
+                <select id="fMangaStatus" class="neu-input w-full px-2 py-2 text-xs cursor-pointer">
+                  <option value="reading">Reading (Active)</option>
+                  <option value="on_hold">On Hold</option>
+                  <option value="plan_to_read">Planned</option>
+                  <option value="completed">Completed</option>
+                  <option value="dropped">Dropped</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--divider);">
+            <button type="button" id="fDeleteBtn" class="hidden neu-btn px-4 py-2 text-xs font-bold" style="color: var(--st-drop);">Delete</button>
+            <button type="submit" class="neu-btn-accent px-6 py-2.5 text-xs font-bold ml-auto">Save Entry</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         SINGLE-ACTIVE CONFLICT POPUP
+         ================================================================= -->
+    <div id="conflictModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="neu-card w-full max-w-sm p-6 text-center space-y-4">
+        <div class="neu-inset-sm w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-lg" style="color: var(--accent);">⚡</div>
+        <div>
+          <h3 class="text-base font-extrabold">Active Slot Occupied</h3>
+          <p id="conflictMessage" class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="conflictHoldBtn" class="neu-btn py-2.5 text-xs font-bold" style="color: var(--st-hold);">Move to On Hold</button>
+          <button type="button" id="conflictDoneBtn" class="neu-btn py-2.5 text-xs font-bold" style="color: var(--st-done);">Mark Completed</button>
+        </div>
+        <button type="button" id="conflictCancelBtn" class="neu-btn w-full py-2 text-xs font-semibold" style="color: var(--text-muted);">Cancel</button>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         SETTINGS & BACKUP MODAL
+         ================================================================= -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="neu-card w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold">Settings &amp; Backup</h2>
+          <button id="closeSettingsBtn" type="button" class="neu-btn w-11 h-11 rounded-full text-sm">✕</button>
+        </div>
+
+        <!-- Accent Color Dots -->
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">Accent Color</h3>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" data-accent="#FF2800" class="accent-dot w-11 h-11 rounded-full neu-btn" title="Ferrari Red"><span class="w-6 h-6 rounded-full" style="background:#FF2800;"></span></button>
+            <button type="button" data-accent="#FF6B00" class="accent-dot w-11 h-11 rounded-full neu-btn" title="Orange"><span class="w-6 h-6 rounded-full" style="background:#FF6B00;"></span></button>
+            <button type="button" data-accent="#2563EB" class="accent-dot w-11 h-11 rounded-full neu-btn" title="Electric Blue"><span class="w-6 h-6 rounded-full" style="background:#2563EB;"></span></button>
+            <button type="button" data-accent="#10B981" class="accent-dot w-11 h-11 rounded-full neu-btn" title="Emerald"><span class="w-6 h-6 rounded-full" style="background:#10B981;"></span></button>
+            <button type="button" data-accent="#7C3AED" class="accent-dot w-11 h-11 rounded-full neu-btn" title="Violet"><span class="w-6 h-6 rounded-full" style="background:#7C3AED;"></span></button>
+          </div>
+        </div>
+
+        <!-- JSON Import / Export -->
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider mb-2" style="color: var(--text-muted);">JSON Backup</h3>
+          <div id="dropZone" class="drop-zone p-5 text-center cursor-pointer mb-3">
+            <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+            <p class="text-xs font-bold">Drop JSON file or tap to import</p>
+            <p class="text-[10px] mt-1" style="color: var(--text-muted);">Supports both Unified &amp; legacy anime-manga-vault exports.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="exportJsonBtn" class="neu-btn-accent py-2.5 text-xs font-bold">Export JSON</button>
+            <button type="button" id="resetSeedBtn" class="neu-btn py-2.5 text-xs font-bold">Reset Seed</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       PRE-LOADED SEED DATA (30 Anime + 13 Manga)
+       Single-Active clean start:
+         Anime watching: Full Clearing Another World under a Goddess with Zero Believers
+         Manga reading:  ONE PIECE
+       ===================================================================== */
+    const SEED_DATA = {
+      anime: [
+        { name: "Overgeared", season: "S1", currentEpisode: 12, status: "completed", favorite: false, id: "b6a8c8d6-d0e5-40cb-9455-40afdc62a5d5", createdAt: 1797267286008, updatedAt: 1797267286008 },
+        { name: "Full Clearing Another World under a Goddess with Zero Believers", season: "S1", currentEpisode: 10, status: "watching", favorite: false, id: "0a4b7a62-1e45-4278-a28d-1475206025e3", createdAt: 1797232657979, updatedAt: 1797232657979 },
+        { name: "Firefly wedding", season: "S1", currentEpisode: 10, status: "on_hold", favorite: false, id: "fdd5dd03-4159-49fe-9536-d98552ae5685", createdAt: 1797185161779, updatedAt: 1797185161779 },
+        { name: "LOG Horizon", season: "S3", currentEpisode: 12, status: "completed", favorite: false, id: "5d66c1f2-e872-4786-8f86-cceb2879edfc", createdAt: 1797132160052, updatedAt: 1797132160052 },
+        { name: "Fool night", season: "S1", currentEpisode: 7, status: "dropped", favorite: false, id: "9f99ebd6-e107-4feb-ae75-5a1763c8e1fd", createdAt: 1796064334189, updatedAt: 1796064334189 },
+        { name: "Apocalypse Bringer Mynoghra: World Conquest Starts with the Civilization of Ruin", season: "S1", currentEpisode: 13, status: "completed", favorite: false, id: "90c4167e-9f20-4cd4-9360-ee06326bae2c", createdAt: 1796063990843, updatedAt: 1796063990843 },
+        { name: "The warrior princess and the barbaric king", season: "S1", currentEpisode: 12, status: "on_hold", favorite: false, id: "642e5e50-c542-4ae3-9637-68ec669f5840", createdAt: 1795867296079, updatedAt: 1795867296079 },
+        { name: "So What's Wrong with Getting Reborn as a Goblin?", season: "S1", currentEpisode: 8, status: "on_hold", favorite: false, id: "aadaba15-703f-4d80-92b8-b7dd978b4f52", createdAt: 1795837666675, updatedAt: 1795837666675 },
+        { name: "Tokyo Revengers", season: "S3", currentEpisode: 13, status: "on_hold", favorite: false, id: "9fafeeae-b5d7-4f69-a619-6e45485b6983", createdAt: 1795767298524, updatedAt: 1795767298524 },
+        { name: "A silent voice", currentEpisode: 1, status: "completed", favorite: false, id: "743e42b7-92c8-4cb9-ba95-f1f4f5fe4c89", createdAt: 1794486217967, updatedAt: 1794486217967 },
+        { name: "Your lie in april", currentEpisode: 1, status: "completed", favorite: false, id: "b888354b-7261-4397-a2b9-48f8530cab9e", createdAt: 1794486206386, updatedAt: 1794486206386 },
+        { name: "Horimiya", season: "S1", currentEpisode: 13, status: "completed", favorite: false, id: "4058cd82-aeaf-4d55-ba47-da3131e85926", createdAt: 1794486192817, updatedAt: 1794486192817 },
+        { name: "I want to eat your pancrease", season: "S1", currentEpisode: 1, status: "completed", favorite: false, id: "75800ef3-3363-4b59-990c-24a9d7c641bd", createdAt: 1794486164944, updatedAt: 1794486164944 },
+        { name: "My little monster", season: "S1", currentEpisode: 13, status: "completed", favorite: false, id: "bca69a5a-f18a-483d-a9f3-75430789678a", createdAt: 1794486120665, updatedAt: 1794486120665 },
+        { name: "Tokyo ghoul", season: "S1", currentEpisode: 12, totalEpisodes: 12, status: "on_hold", favorite: false, id: "ddc0c83d-7046-4696-b1b7-d4f59cb0e2ef", createdAt: 1794079347306, updatedAt: 1794079347306 },
+        { name: "Studio Apartment, Good Lighting, Angel Included", season: "S1", currentEpisode: 8, totalEpisodes: 12, status: "on_hold", favorite: false, id: "17589b6a-51ee-43ef-949b-47f8c092f6be", createdAt: 1793944696001, updatedAt: 1793944696001 },
+        { name: "Vermillion mask", currentEpisode: 1, status: "plan_to_watch", favorite: false, id: "ba2522c3-8b85-4973-b49e-5c9faf361a49", createdAt: 1793854416161, updatedAt: 1793854416161 },
+        { name: "Erased", season: "S1", currentEpisode: 12, totalEpisodes: 12, status: "completed", favorite: false, id: "1f23cdfb-f658-4070-880b-f982c60f35b4", createdAt: 1793722860367, updatedAt: 1793722860367 },
+        { name: "Wrong way to use healing magic", season: "S1", currentEpisode: 13, totalEpisodes: 13, status: "on_hold", favorite: false, id: "f3cd8a58-829e-4e43-8ea7-b9ae87a6d327", createdAt: 1793722700345, updatedAt: 1793722700345 },
+        { name: "Hell mode", season: "S2", currentEpisode: 13, totalEpisodes: 13, status: "completed", favorite: false, id: "011f917c-bad1-4cbe-85d2-10bb5f982c30", createdAt: 1793622273975, updatedAt: 1793622273975 },
+        { name: "Hajime no Ippo: The Fighting! New Challenger", season: "S1", currentEpisode: 26, totalEpisodes: 26, status: "completed", favorite: false, id: "8223d596-9f6a-49d3-8ae5-c3f3918b6135", createdAt: 1793475487710, updatedAt: 1793475487710 },
+        { name: "Hajime no Ippo", currentEpisode: 75, totalEpisodes: 75, status: "completed", favorite: false, id: "b16c052a-79f3-4bc8-89c7-5964650f5bc9", createdAt: 1792598632125, updatedAt: 1792738662354 },
+        { name: "Gals Can't Be Kind to Otaku!?", currentEpisode: 12, totalEpisodes: 12, status: "completed", favorite: false, id: "5e7e7365-f93b-4a4e-987d-a102a25c7a46", createdAt: 1791377908361, updatedAt: 1791377908361 },
+        { name: "Seraph of the End: Vampire Reign", currentEpisode: 1, status: "on_hold", favorite: false, id: "7bb02c05-b1ea-410d-9d6d-afc3945b59a2", createdAt: 1790518065532, updatedAt: 1790518065532 },
+        { name: "Black torch", currentEpisode: 0, status: "plan_to_watch", favorite: false, id: "1a35390f-65ea-4be0-8d08-773840798539", createdAt: 1783219681500, updatedAt: 1783219681500 },
+        { name: "The Exiled Heavy Knight Knows How to Game the System", currentEpisode: 16, status: "plan_to_watch", favorite: false, id: "bd076a3d-fdad-4509-953b-4ae749752b92", createdAt: 1783134245170, updatedAt: 1792426707345 },
+        { name: "From overshadowed to overpowered", currentEpisode: 5, status: "on_hold", favorite: false, id: "3f100376-b1f3-4592-8308-e2d6ebfdf22a", createdAt: 1782569024685, updatedAt: 1785051438238 },
+        { name: "Sudachi demon king castle", currentEpisode: 0, status: "plan_to_watch", favorite: false, id: "586b3347-dd13-45c7-b7dd-594e7963de7c", createdAt: 1782564948586, updatedAt: 1782564948586 },
+        { name: "Daemons of the shadow realm", currentEpisode: 10, status: "on_hold", favorite: false, id: "1aa02189-9a25-4dcf-852c-3f078adada2f", createdAt: 1781101690856, updatedAt: 1781101690856 },
+        { name: "Bincho tan", currentEpisode: 0, status: "plan_to_watch", favorite: false, id: "48bfb933-e7c7-4aff-a66d-e758d0226e01", createdAt: 1780134564618, updatedAt: 1780134564618 }
+      ],
+      manga: [
+        { name: "Overgeared", currentChapter: 353, totalChapters: 353, status: "on_hold", favorite: false, id: "2edb4102-78a0-45e8-bb44-8e9fe87d1160", createdAt: 1798096228427, updatedAt: 1798096228427 },
+        { name: "The Greatest Estate Developer", currentChapter: 223, totalChapters: 223, status: "completed", favorite: false, id: "9edb721d-288f-4462-ae0a-190042ee178f", createdAt: 1790772119385, updatedAt: 1793934712681 },
+        { name: "ONE PIECE", currentChapter: 1198, status: "reading", favorite: false, id: "3f2e82ed-bc9a-4a4e-9265-74578d5220e0", createdAt: 1790518161040, updatedAt: 1793934719561 },
+        { name: "Rebirth of the ultimate master", currentChapter: 566, totalChapters: 566, status: "on_hold", favorite: false, id: "3b4cc256-07a8-4746-a459-f771d6b1f7e2", createdAt: 1789260621568, updatedAt: 1789735465688 },
+        { name: "Versatile mage", currentChapter: 105, totalChapters: 1184, status: "on_hold", favorite: false, id: "55a48f83-985c-4f5e-9d09-bbcc2219d2f1", createdAt: 1786816233255, updatedAt: 1786816233255 },
+        { name: "All class awakening :god slayer", currentChapter: 157, totalChapters: 157, status: "on_hold", favorite: false, id: "826eac9c-5d80-451e-95d1-dc62fbc08db6", createdAt: 1786816168566, updatedAt: 1787399448828 },
+        { name: "THE DEVIL BUTLER", currentChapter: 240, totalChapters: 894, status: "plan_to_read", favorite: false, id: "b2e4e40c-9fac-4753-bf93-c169ba7d148c", createdAt: 1786816104885, updatedAt: 1786816104885 },
+        { name: "The world after the fall", currentChapter: 248, totalChapters: 248, status: "completed", favorite: false, id: "cf096f90-e636-4039-9686-286eccb15843", createdAt: 1786816072013, updatedAt: 1787393238090 },
+        { name: "The Exiled Heavy Knight Knows How to Game the System", currentChapter: 175, totalChapters: 175, status: "completed", favorite: false, id: "8ac5c725-645b-4a0a-a935-e96e0734406b", createdAt: 1786125080064, updatedAt: 1787393368223 },
+        { name: "Pigpen", currentChapter: 67, totalChapters: 67, status: "completed", favorite: false, id: "822142f4-385e-426c-b88c-ced0945180ad", createdAt: 1780134588562, updatedAt: 1780134588562 },
+        { name: "SOLO LEVELLING", currentChapter: 179, totalChapters: 179, status: "completed", favorite: false, id: "bb3737b4-854b-4aed-8503-b26da3a9c175", createdAt: 1780134481529, updatedAt: 1780134481529 },
+        { name: "Black clover", currentChapter: 392, totalChapters: 392, status: "completed", favorite: false, id: "519d9866-df23-4e22-b821-bcee028bf299", createdAt: 1778982442394, updatedAt: 1780049630765 },
+        { name: "Welcome to demon school iruma kun", currentChapter: 443, status: "completed", favorite: false, id: "659735cb-c58e-429c-bbab-e90e9bcee71e", createdAt: 1778982307068, updatedAt: 1779028664975 }
+      ]
+    };
+
+    const STORAGE_KEY = "zodaiza_vault_liquid_v5";
+
+    const STATUS_COLORS = {
+      watching: "var(--st-active)",
+      reading: "var(--st-active)",
+      on_hold: "var(--st-hold)",
+      plan_to_watch: "var(--st-plan)",
+      plan_to_read: "var(--st-plan)",
+      completed: "var(--st-done)",
+      dropped: "var(--st-drop)"
+    };
+
+    const ANIME_FILTERS = [
+      { key: "all", label: "All" },
+      { key: "watching", label: "Active" },
+      { key: "on_hold", label: "On Hold" },
+      { key: "plan_to_watch", label: "Planned" },
+      { key: "completed", label: "Completed" },
+      { key: "dropped", label: "Dropped" }
+    ];
+
+    const MANGA_FILTERS = [
+      { key: "all", label: "All" },
+      { key: "reading", label: "Active" },
+      { key: "on_hold", label: "On Hold" },
+      { key: "plan_to_read", label: "Planned" },
+      { key: "completed", label: "Completed" },
+      { key: "dropped", label: "Dropped" }
+    ];
+
+    function norm(s) { return (s || "").toLowerCase().replace(/[^a-z0-9]/g, "").trim(); }
+    function uid() { return (crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2); }
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function initials(s) {
+      const words = (s || "?").trim().split(/\s+/).filter(Boolean);
+      return ((words[0]?.[0] || "") + (words[1]?.[0] || words[0]?.[1] || "")).toUpperCase();
+    }
+
+    function mergeLegacyToUnified(legacy) {
+      const map = new Map();
+      (legacy.anime || []).forEach(a => {
+        const key = norm(a.name);
+        map.set(key, {
+          id: a.id || uid(),
+          title: a.name,
+          nativeTitle: a.nativeTitle || "",
+          cover: a.cover || "",
+          favorite: !!a.favorite,
+          createdAt: a.createdAt || Date.now(),
+          updatedAt: a.updatedAt || Date.now(),
+          anime: {
+            season: a.season || "",
+            currentEpisode: Number(a.currentEpisode) || 0,
+            totalEpisodes: a.totalEpisodes ? Number(a.totalEpisodes) : null,
+            status: a.status || "on_hold",
+            arcs: Array.isArray(a.arcs) ? a.arcs : []
+          },
+          manga: null
+        });
+      });
+      (legacy.manga || []).forEach(m => {
+        const key = norm(m.name);
+        const mangaObj = {
+          currentChapter: Number(m.currentChapter) || 0,
+          totalChapters: m.totalChapters ? Number(m.totalChapters) : null,
+          status: m.status || "on_hold"
+        };
+        if (map.has(key)) {
+          const ex = map.get(key);
+          ex.manga = mangaObj;
+          ex.updatedAt = Math.max(ex.updatedAt, m.updatedAt || 0);
+        } else {
+          map.set(key, {
+            id: m.id || uid(),
+            title: m.name,
+            nativeTitle: m.nativeTitle || "",
+            cover: m.cover || "",
+            favorite: !!m.favorite,
+            createdAt: m.createdAt || Date.now(),
+            updatedAt: m.updatedAt || Date.now(),
+            anime: null,
+            manga: mangaObj
+          });
+        }
+      });
+      return {
+        entries: Array.from(map.values()),
+        settings: { theme: "dark", accent: "#FF2800" }
+      };
+    }
+
+    function loadVault() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.entries)) {
+            parsed.settings = Object.assign({ theme: "dark", accent: "#FF2800" }, parsed.settings || {});
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const seeded = mergeLegacyToUnified(SEED_DATA);
+      saveVault(seeded);
+      return seeded;
+    }
+
+    function saveVault(data = vault) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {
+        showToast("Storage full — use Auto-Fetch URLs instead of heavy uploads");
+      }
+    }
+
+    let vault = loadVault();
+    let currentView = "dashboard"; // dashboard | anime | manga
+    let animeFilter = "all";
+    let mangaFilter = "all";
+    let searchQuery = "";
+    let lastSnapshot = null;
+
+    // Form state
+    let formHasAnime = true;
+    let formHasManga = false;
+    let formCover = "";
+    let formArcs = [];
+    let pendingConflictSave = null;
+
+    function hexToRgba(hex, alpha) {
+      const h = (hex || "#FF2800").replace("#", "");
+      const r = parseInt(h.slice(0,2), 16) || 255;
+      const g = parseInt(h.slice(2,4), 16) || 40;
+      const b = parseInt(h.slice(4,6), 16) || 0;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function applySettings() {
+      const s = vault.settings;
+      document.documentElement.setAttribute("data-theme", s.theme === "light" ? "light" : "dark");
+      document.documentElement.style.setProperty("--accent", s.accent);
+      document.documentElement.style.setProperty("--accent-soft", hexToRgba(s.accent, 0.14));
+      document.documentElement.style.setProperty("--accent-glow", hexToRgba(s.accent, 0.38));
+
+      document.querySelectorAll(".accent-dot").forEach(b => {
+        b.classList.toggle("neu-pill-active", b.dataset.accent.toLowerCase() === s.accent.toLowerCase());
+      });
+    }
+
+    function showToast(msg, canUndo = false) {
+      const c = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast-item";
+      el.innerHTML = `<span>${esc(msg)}</span>${canUndo ? `<button type="button" class="neu-btn px-2.5 py-1 text-[11px] font-bold" style="color:var(--accent);min-height:32px;">Undo</button>` : ""}`;
+      c.appendChild(el);
+      if (canUndo) {
+        el.querySelector("button").addEventListener("click", () => {
+          if (lastSnapshot) {
+            vault = clone(lastSnapshot);
+            lastSnapshot = null;
+            saveVault();
+            renderAll();
+            showToast("Undone");
+          }
+          el.remove();
+        });
+      }
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    /* =====================================================================
+       DASHBOARD RENDERER (Single-Active Showcase Cards)
+       ===================================================================== */
+    function renderDashboard() {
+      const activeAnime = vault.entries.find(e => e.anime && e.anime.status === "watching");
+      const activeManga = vault.entries.find(e => e.manga && e.manga.status === "reading");
+
+      const totalCount = vault.entries.length;
+      const doneCount = vault.entries.filter(e =>
+        (e.anime && e.anime.status === "completed") || (e.manga && e.manga.status === "completed")
+      ).length;
+      document.getElementById("dashSyncCount").textContent = `${doneCount}/${totalCount} DONE`;
+
+      // ANIME: Guild Quest / Now Airing
+      const aCard = document.getElementById("dashAnimeCard");
+      if (activeAnime) {
+        const ep = activeAnime.anime.currentEpisode;
+        const tot = activeAnime.anime.totalEpisodes;
+        const pct = tot ? Math.min(100, Math.round((ep / tot) * 100)) : null;
+        aCard.innerHTML = `
+          <!-- Subtle rotating magic crest -->
+          <svg class="magic-crest absolute -right-10 -top-10 w-40 h-40 opacity-[0.12] pointer-events-none" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="44" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <circle cx="50" cy="50" r="32" stroke="var(--accent)" stroke-width="1"/>
+            <polygon points="50,10 82,70 18,70" stroke="var(--accent)" stroke-width="1.2"/>
+            <polygon points="50,90 82,30 18,30" stroke="var(--accent)" stroke-width="1.2"/>
+          </svg>
+
+          <div class="relative z-10 flex items-start gap-4">
+            <button type="button" data-open-id="${activeAnime.id}" class="sphere-outer shrink-0 cursor-pointer border-none bg-transparent p-1.5" style="width:76px;height:76px;">
+              <div class="sphere-inner">
+                ${activeAnime.cover
+                  ? `<img src="${esc(activeAnime.cover)}" alt="${esc(activeAnime.title)}" />`
+                  : `<span class="text-sm font-extrabold" style="color:var(--text-muted);">${esc(initials(activeAnime.title))}</span>`}
+              </div>
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider" style="background:var(--accent-soft);color:var(--accent);">放送中 • Guild Quest</span>
+                ${activeAnime.anime.season ? `<span class="text-[10px] font-mono-hud font-bold" style="color:var(--text-muted);">${esc(activeAnime.anime.season)}</span>` : ""}
+              </div>
+              <button type="button" data-open-id="${activeAnime.id}" class="text-left bg-transparent border-none p-0 cursor-pointer w-full">
+                <h3 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2" style="color:var(--text);">${esc(activeAnime.title)}</h3>
+              </button>
+              ${activeAnime.nativeTitle ? `<p class="text-[11px] truncate mt-0.5" style="color:var(--text-muted);">${esc(activeAnime.nativeTitle)}</p>` : ""}
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-mono-hud">
+              <span style="color:var(--text-muted);">EP ${ep}${tot ? " / " + tot : " (ONGOING)"}</span>
+              <span class="font-bold" style="color:var(--accent);">${pct !== null ? pct + "%" : "AIRING"}</span>
+            </div>
+            <div class="progress-track">
+              ${pct !== null
+                ? `<div class="progress-fill" style="width:${pct}%;"></div>`
+                : `<div class="progress-indeterminate"></div>`}
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" data-bump-anime="${activeAnime.id}" class="neu-btn-accent px-4 py-2 text-xs font-bold">+1 Ep</button>
+            </div>
+          </div>
+        `;
+      } else {
+        aCard.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-8 gap-2">
+            <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest" style="color:var(--text-muted);">ANIME SLOT EMPTY</span>
+            <p class="text-xs" style="color:var(--text-subtle);">Open the Anime tab and set a show to <strong>Watching</strong>.</p>
+          </div>
+        `;
+      }
+
+      // MANGA: Mana Scroll / Grimoire
+      const mCard = document.getElementById("dashMangaCard");
+      if (activeManga) {
+        const ch = activeManga.manga.currentChapter;
+        const tot = activeManga.manga.totalChapters;
+        const pct = tot ? Math.min(100, Math.round((ch / tot) * 100)) : null;
+        mCard.innerHTML = `
+          <!-- Watermark Japanese Typography -->
+          <span class="pointer-events-none select-none absolute -right-2 -bottom-5 text-7xl font-black opacity-[0.06]" aria-hidden="true">漫画</span>
+
+          <div class="relative z-10 flex items-start gap-4">
+            <button type="button" data-open-id="${activeManga.id}" class="sphere-outer shrink-0 cursor-pointer border-none bg-transparent p-1.5" style="width:76px;height:76px;">
+              <div class="sphere-inner">
+                ${activeManga.cover
+                  ? `<img src="${esc(activeManga.cover)}" alt="${esc(activeManga.title)}" />`
+                  : `<span class="text-sm font-extrabold" style="color:var(--text-muted);">${esc(initials(activeManga.title))}</span>`}
+              </div>
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="speech-badge">読中!</span>
+                <span class="text-[10px] font-mono-hud font-bold uppercase tracking-wider" style="color:var(--text-muted);">Mana Scroll</span>
+              </div>
+              <button type="button" data-open-id="${activeManga.id}" class="text-left bg-transparent border-none p-0 cursor-pointer w-full">
+                <h3 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2" style="color:var(--text);">${esc(activeManga.title)}</h3>
+              </button>
+              ${activeManga.nativeTitle ? `<p class="text-[11px] truncate mt-0.5" style="color:var(--text-muted);">${esc(activeManga.nativeTitle)}</p>` : ""}
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-mono-hud">
+              <span style="color:var(--text-muted);">CH ${ch}${tot ? " / " + tot : " (ONGOING)"}</span>
+              <span class="font-bold" style="color:var(--st-active);">${pct !== null ? pct + "%" : "SERIALIZING"}</span>
+            </div>
+            <div class="progress-track">
+              ${pct !== null
+                ? `<div class="progress-fill" style="width:${pct}%;background:var(--st-active);"></div>`
+                : `<div class="progress-indeterminate" style="background:var(--st-active);"></div>`}
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" data-bump-manga="${activeManga.id}" class="neu-btn px-4 py-2 text-xs font-bold" style="color:var(--st-active);">+1 Ch</button>
+            </div>
+          </div>
+        `;
+      } else {
+        mCard.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-8 gap-2">
+            <span class="font-mono-hud text-[11px] font-bold uppercase tracking-widest" style="color:var(--text-muted);">MANGA SLOT EMPTY</span>
+            <p class="text-xs" style="color:var(--text-subtle);">Open the Manga tab and set a series to <strong>Reading</strong>.</p>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll("[data-open-id]").forEach(b => b.addEventListener("click", () => openEditModal(b.dataset.openId)));
+      document.querySelectorAll("[data-bump-anime]").forEach(b => b.addEventListener("click", () => bumpProgress(b.dataset.bumpAnime, "anime")));
+      document.querySelectorAll("[data-bump-manga]").forEach(b => b.addEventListener("click", () => bumpProgress(b.dataset.bumpManga, "manga")));
+    }
+
+    function bumpProgress(id, kind) {
+      const e = vault.entries.find(x => x.id === id);
+      if (!e) return;
+      lastSnapshot = clone(vault);
+      if (kind === "anime" && e.anime) {
+        e.anime.currentEpisode += 1;
+        if (e.anime.totalEpisodes && e.anime.currentEpisode >= e.anime.totalEpisodes) {
+          e.anime.status = "completed";
+        }
+        e.updatedAt = Date.now();
+        saveVault();
+        renderAll();
+        showToast(`${e.title} → Ep ${e.anime.currentEpisode}`, true);
+      } else if (kind === "manga" && e.manga) {
+        e.manga.currentChapter += 1;
+        if (e.manga.totalChapters && e.manga.currentChapter >= e.manga.totalChapters) {
+          e.manga.status = "completed";
+        }
+        e.updatedAt = Date.now();
+        saveVault();
+        renderAll();
+        showToast(`${e.title} → Ch ${e.manga.currentChapter}`, true);
+      }
+    }
+
+    /* =====================================================================
+       ANIME & MANGA TABS (HUD + Filters + Bubble/Sphere Grid)
+       ===================================================================== */
+    function renderMediaTab(kind) {
+      const isAnime = kind === "anime";
+      const entries = vault.entries.filter(e => isAnime ? !!e.anime : !!e.manga);
+      const filterVal = isAnime ? animeFilter : mangaFilter;
+      const filters = isAnime ? ANIME_FILTERS : MANGA_FILTERS;
+
+      const activeCnt = entries.filter(e => (isAnime ? e.anime.status === "watching" : e.manga.status === "reading")).length;
+      const doneCnt = entries.filter(e => (isAnime ? e.anime.status : e.manga.status) === "completed").length;
+      const totalUnits = entries.reduce((sum, e) => sum + (isAnime ? (e.anime.currentEpisode || 0) : (e.manga.currentChapter || 0)), 0);
+
+      // Top cyber-stencil / monospace Analysis HUD
+      const hudEl = document.getElementById(isAnime ? "animeHud" : "mangaHud");
+      hudEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs sm:text-sm font-extrabold tracking-widest" style="color:var(--accent);">${isAnime ? "ANIME///" : "MANGA///"}${String(entries.length).padStart(3, "0")}</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full neu-inset-sm" style="color:var(--text-muted);">${isAnime ? "EPISODES LOGGED" : "CHAPTERS LOGGED"}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="neu-inset-sm py-2.5 px-2 rounded-2xl">
+            <div class="text-lg sm:text-xl font-extrabold tabular-nums" style="color:var(--st-active);">${activeCnt}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--text-muted);">Active</div>
+          </div>
+          <div class="neu-inset-sm py-2.5 px-2 rounded-2xl">
+            <div class="text-lg sm:text-xl font-extrabold tabular-nums" style="color:var(--st-done);">${doneCnt}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--text-muted);">Done</div>
+          </div>
+          <div class="neu-inset-sm py-2.5 px-2 rounded-2xl">
+            <div class="text-lg sm:text-xl font-extrabold tabular-nums">${totalUnits.toLocaleString()}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--text-muted);">${isAnime ? "Eps" : "Chs"}</div>
+          </div>
+        </div>
+      `;
+
+      // Filter pills
+      const fEl = document.getElementById(isAnime ? "animeFilters" : "mangaFilters");
+      fEl.innerHTML = filters.map(f => {
+        const count = f.key === "all" ? entries.length : entries.filter(e => (isAnime ? e.anime.status : e.manga.status) === f.key).length;
+        const active = filterVal === f.key;
+        return `<button type="button" data-mf="${f.key}" class="shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${active ? "neu-pill-active neu-inset-sm" : "neu-btn"}" style="${active ? "" : "color:var(--text-muted);min-height:40px;"}">${f.label} <span class="opacity-65 text-[10px] ml-1">${count}</span></button>`;
+      }).join("");
+      fEl.querySelectorAll("[data-mf]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (isAnime) animeFilter = btn.dataset.mf;
+          else mangaFilter = btn.dataset.mf;
+          renderMediaTab(kind);
+        });
+      });
+
+      // Filtered list
+      let list = entries.filter(e => filterVal === "all" || (isAnime ? e.anime.status : e.manga.status) === filterVal);
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        list = list.filter(e =>
+          e.title.toLowerCase().includes(q) ||
+          (e.nativeTitle || "").toLowerCase().includes(q)
+        );
+      }
+      list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const grid = document.getElementById(isAnime ? "animeSphereGrid" : "mangaSphereGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full neu-card p-10 text-center text-xs" style="color:var(--text-muted);">No matching ${kind} titles found.</div>`;
+        return;
+      }
+
+      const circ = 2 * Math.PI * 46;
+      grid.innerHTML = list.map(e => {
+        const data = isAnime ? e.anime : e.manga;
+        const curr = isAnime ? data.currentEpisode : data.currentChapter;
+        const tot = isAnime ? data.totalEpisodes : data.totalChapters;
+        const pct = tot ? Math.min(1, curr / tot) : (data.status === "completed" ? 1 : 0.35);
+        const strokeColor = STATUS_COLORS[data.status] || "var(--accent)";
+        const isDual = !!(e.anime && e.manga);
+        return `
+          <button type="button" class="sphere-item" data-edit="${e.id}">
+            <div class="sphere-outer">
+              <svg class="sphere-ring-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="46" fill="none" stroke="var(--ring-track)" stroke-width="4.5" />
+                <circle cx="50" cy="50" r="46" fill="none" stroke="${strokeColor}" stroke-width="4.5" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ * (1 - pct)).toFixed(1)}" />
+              </svg>
+              <div class="sphere-inner">
+                ${e.cover
+                  ? `<img src="${esc(e.cover)}" alt="${esc(e.title)}" loading="lazy" />`
+                  : `<span class="text-sm font-extrabold" style="color:var(--text-muted);">${esc(initials(e.title))}</span>`}
+              </div>
+              ${isDual ? `<span class="absolute -top-0.5 -right-0.5 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black" style="background:var(--accent);color:#fff;box-shadow:0 2px 8px var(--accent-glow);" title="In both Anime & Manga">⇄</span>` : ""}
+            </div>
+            <div class="w-full text-center px-1">
+              <div class="text-[11px] font-bold leading-tight line-clamp-2">${esc(e.title)}</div>
+              <div class="text-[10px] font-mono-hud mt-0.5" style="color:var(--text-muted);">${isAnime ? "Ep" : "Ch"} ${curr}${tot ? "/" + tot : ""}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openEditModal(b.dataset.edit)));
+    }
+
+    function renderAll() {
+      if (currentView === "dashboard") renderDashboard();
+      else if (currentView === "anime") renderMediaTab("anime");
+      else renderMediaTab("manga");
+    }
+
+    function switchView(v) {
+      currentView = v;
+      document.querySelectorAll(".dock-tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      document.getElementById("viewDashboard").classList.toggle("hidden", v !== "dashboard");
+      document.getElementById("viewAnime").classList.toggle("hidden", v !== "anime");
+      document.getElementById("viewManga").classList.toggle("hidden", v !== "manga");
+      renderAll();
+    }
+
+    /* =====================================================================
+       FAST AUTO-FETCH (AniList GraphQL primary → Jikan/MAL fallback, 6s timeout)
+       ===================================================================== */
+    async function fetchWithTimeout(url, options = {}, ms = 6000) {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), ms);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function autoFetchCover() {
+      const title = document.getElementById("fTitle").value.trim();
+      const statusEl = document.getElementById("fetchStatus");
+      if (!title) { statusEl.textContent = "Enter a title first."; return; }
+
+      const type = formHasAnime ? "ANIME" : "MANGA";
+      statusEl.textContent = "Searching AniList GraphQL...";
+
+      try {
+        const query = `query ($search: String, $type: MediaType) { Media(search: $search, type: $type) { title { native romaji english } coverImage { large medium } } }`;
+        const res = await fetchWithTimeout("https://graphql.anilist.co", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ query, variables: { search: title, type } })
+        }, 6000);
+        if (res.ok) {
+          const json = await res.json();
+          const m = json?.data?.Media;
+          if (m && (m.coverImage?.large || m.coverImage?.medium)) {
+            formCover = m.coverImage.large || m.coverImage.medium;
+            updateCoverPreview();
+            if (m.title?.native) document.getElementById("fNativeTitle").value = m.title.native;
+            statusEl.textContent = "Fetched from AniList ✓";
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Fallback to Jikan / MyAnimeList
+      statusEl.textContent = "Trying Jikan (MAL) fallback...";
+      try {
+        const endpoint = type === "ANIME" ? "anime" : "manga";
+        const res = await fetchWithTimeout(`https://api.jikan.moe/v4/${endpoint}?q=${encodeURIComponent(title)}&limit=1`, {}, 6000);
+        if (res.ok) {
+          const json = await res.json();
+          const item = json?.data?.[0];
+          if (item?.images?.jpg?.large_image_url || item?.images?.jpg?.image_url) {
+            formCover = item.images.jpg.large_image_url || item.images.jpg.image_url;
+            updateCoverPreview();
+            if (item.title_japanese) document.getElementById("fNativeTitle").value = item.title_japanese;
+            statusEl.textContent = "Fetched from Jikan/MAL ✓";
+            return;
+          }
+        }
+      } catch (e) {}
+
+      statusEl.textContent = "Not found — try uploading a local image.";
+    }
+
+    function updateCoverPreview() {
+      const img = document.getElementById("fCoverPreview");
+      const ph = document.getElementById("fCoverPlaceholder");
+      if (formCover) {
+        img.src = formCover;
+        img.classList.remove("hidden");
+        ph.classList.add("hidden");
+      } else {
+        img.src = "";
+        img.classList.add("hidden");
+        ph.classList.remove("hidden");
+      }
+    }
+
+    /* =====================================================================
+       MODAL & SINGLE-ACTIVE CONFLICT LOGIC
+       ===================================================================== */
+    function syncFormatSections() {
+      document.getElementById("animeSection").classList.toggle("hidden", !formHasAnime);
+      document.getElementById("mangaSection").classList.toggle("hidden", !formHasManga);
+      document.getElementById("toggleAnimeBtn").classList.toggle("neu-pill-active", formHasAnime);
+      document.getElementById("toggleMangaBtn").classList.toggle("neu-pill-active", formHasManga);
+    }
+
+    function renderFormArcs() {
+      const c = document.getElementById("arcsList");
+      c.innerHTML = formArcs.map((a, i) => `
+        <div class="grid grid-cols-12 gap-1.5 items-center">
+          <input type="text" placeholder="Arc / Season name" value="${esc(a.name || "")}" data-arc-n="${i}" class="neu-input col-span-6 px-2.5 py-1.5 text-[11px]" style="min-height:36px;" />
+          <input type="number" min="0" value="${a.current ?? 0}" data-arc-c="${i}" class="neu-input col-span-2 px-2 py-1.5 text-[11px] tabular-nums" style="min-height:36px;" />
+          <input type="number" min="0" placeholder="Tot" value="${a.total ?? ""}" data-arc-t="${i}" class="neu-input col-span-3 px-2 py-1.5 text-[11px] tabular-nums" style="min-height:36px;" />
+          <button type="button" data-arc-rm="${i}" class="col-span-1 text-[11px] font-bold opacity-60 hover:opacity-100">✕</button>
+        </div>
+      `).join("");
+      c.querySelectorAll("[data-arc-n]").forEach(el => el.addEventListener("input", () => formArcs[el.dataset.arcN].name = el.value));
+      c.querySelectorAll("[data-arc-c]").forEach(el => el.addEventListener("input", () => formArcs[el.dataset.arcC].current = Number(el.value) || 0));
+      c.querySelectorAll("[data-arc-t]").forEach(el => el.addEventListener("input", () => formArcs[el.dataset.arcT].total = el.value ? Number(el.value) : null));
+      c.querySelectorAll("[data-arc-rm]").forEach(b => b.addEventListener("click", () => { formArcs.splice(Number(b.dataset.arcRm), 1); renderFormArcs(); }));
+    }
+
+    function openAddModal() {
+      formHasAnime = currentView !== "manga";
+      formHasManga = currentView === "manga";
+      formCover = "";
+      formArcs = [];
+      document.getElementById("modalTitle").textContent = "Add Entry";
+      document.getElementById("fId").value = "";
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fNativeTitle").value = "";
+      document.getElementById("fAnimeSeason").value = "";
+      document.getElementById("fAnimeEp").value = 0;
+      document.getElementById("fAnimeTotal").value = "";
+      document.getElementById("fAnimeStatus").value = "plan_to_watch";
+      document.getElementById("fMangaCh").value = 0;
+      document.getElementById("fMangaTotal").value = "";
+      document.getElementById("fMangaStatus").value = "plan_to_read";
+      document.getElementById("fDeleteBtn").classList.add("hidden");
+      document.getElementById("fetchStatus").textContent = "AniList GraphQL → Jikan fallback (6s timeout)";
+      updateCoverPreview(); syncFormatSections(); renderFormArcs();
+      document.getElementById("entryModal").classList.add("open");
+    }
+
+    function openEditModal(id) {
+      const e = vault.entries.find(x => x.id === id);
+      if (!e) return;
+      formHasAnime = !!e.anime;
+      formHasManga = !!e.manga;
+      formCover = e.cover || "";
+      formArcs = clone(e.anime?.arcs || []);
+      document.getElementById("modalTitle").textContent = "Edit Entry";
+      document.getElementById("fId").value = e.id;
+      document.getElementById("fTitle").value = e.title;
+      document.getElementById("fNativeTitle").value = e.nativeTitle || "";
+      document.getElementById("fAnimeSeason").value = e.anime?.season || "";
+      document.getElementById("fAnimeEp").value = e.anime?.currentEpisode ?? 0;
+      document.getElementById("fAnimeTotal").value = e.anime?.totalEpisodes ?? "";
+      document.getElementById("fAnimeStatus").value = e.anime?.status || "on_hold";
+      document.getElementById("fMangaCh").value = e.manga?.currentChapter ?? 0;
+      document.getElementById("fMangaTotal").value = e.manga?.totalChapters ?? "";
+      document.getElementById("fMangaStatus").value = e.manga?.status || "on_hold";
+      document.getElementById("fDeleteBtn").classList.remove("hidden");
+      document.getElementById("fetchStatus").textContent = "AniList GraphQL → Jikan fallback (6s timeout)";
+      updateCoverPreview(); syncFormatSections(); renderFormArcs();
+      document.getElementById("entryModal").classList.add("open");
+    }
+
+    function commitSave(record, existingId) {
+      lastSnapshot = clone(vault);
+      if (existingId) {
+        const idx = vault.entries.findIndex(x => x.id === existingId);
+        if (idx !== -1) vault.entries[idx] = record;
+      } else {
+        vault.entries.unshift(record);
+      }
+      saveVault();
+      document.getElementById("entryModal").classList.remove("open");
+      document.getElementById("conflictModal").classList.remove("open");
+      renderAll();
+      showToast(existingId ? `Updated "${record.title}"` : `Added "${record.title}"`, true);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applySettings();
+      renderAll();
+
+      // 3-slot dock navigation
+      document.querySelectorAll(".dock-tab").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+      document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("dashboard"));
+      document.getElementById("liquidPlusOrb").addEventListener("click", openAddModal);
+
+      // Collapsible search
+      document.getElementById("searchToggleBtn").addEventListener("click", () => {
+        const w = document.getElementById("searchWrap");
+        w.classList.toggle("open");
+        if (w.classList.contains("open")) document.getElementById("searchInput").focus();
+      });
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value;
+        if (currentView === "dashboard") switchView("anime");
+        else renderAll();
+      });
+
+      // Theme toggle
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        vault.settings.theme = vault.settings.theme === "dark" ? "light" : "dark";
+        saveVault(); applySettings();
+      });
+
+      // Settings modal
+      document.getElementById("openSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.add("open"));
+      document.getElementById("closeSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.remove("open"));
+      document.getElementById("settingsModal").addEventListener("click", e => { if (e.target.id === "settingsModal") e.target.classList.remove("open"); });
+
+      document.querySelectorAll(".accent-dot").forEach(b => b.addEventListener("click", () => {
+        vault.settings.accent = b.dataset.accent;
+        saveVault(); applySettings();
+        showToast("Accent updated");
+      }));
+
+      // Entry modal controls
+      document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("entryModal").classList.remove("open"));
+      document.getElementById("entryModal").addEventListener("click", e => { if (e.target.id === "entryModal") e.target.classList.remove("open"); });
+
+      document.getElementById("toggleAnimeBtn").addEventListener("click", () => {
+        if (formHasAnime && !formHasManga) return showToast("Keep at least one format active");
+        formHasAnime = !formHasAnime; syncFormatSections();
+      });
+      document.getElementById("toggleMangaBtn").addEventListener("click", () => {
+        if (formHasManga && !formHasAnime) return showToast("Keep at least one format active");
+        formHasManga = !formHasManga; syncFormatSections();
+      });
+
+      document.getElementById("modalBumpEpBtn").addEventListener("click", () => {
+        const el = document.getElementById("fAnimeEp"); el.value = (Number(el.value) || 0) + 1;
+      });
+      document.getElementById("modalBumpChBtn").addEventListener("click", () => {
+        const el = document.getElementById("fMangaCh"); el.value = (Number(el.value) || 0) + 1;
+      });
+      document.getElementById("addArcBtn").addEventListener("click", () => { formArcs.push({ name: "", current: 0, total: null }); renderFormArcs(); });
+
+      // Auto-Fetch & Canvas-compressed local upload
+      document.getElementById("autoFetchBtn").addEventListener("click", autoFetchCover);
+      document.getElementById("fClearCoverBtn").addEventListener("click", () => { formCover = ""; updateCoverPreview(); });
+      document.getElementById("fCoverUpload").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const max = 280;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            formCover = canvas.toDataURL("image/jpeg", 0.78);
+            updateCoverPreview();
+            document.getElementById("fetchStatus").textContent = "Local image uploaded & compressed ✓";
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Form Submit with Single-Active Lock
+      document.getElementById("entryForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("fId").value;
+        const title = document.getElementById("fTitle").value.trim();
+        if (!title) return;
+        const existing = id ? vault.entries.find(x => x.id === id) : null;
+        const now = Date.now();
+
+        const record = {
+          id: id || uid(),
+          title,
+          nativeTitle: document.getElementById("fNativeTitle").value.trim(),
+          cover: formCover,
+          favorite: existing?.favorite || false,
+          createdAt: existing?.createdAt || now,
+          updatedAt: now,
+          anime: formHasAnime ? {
+            season: document.getElementById("fAnimeSeason").value.trim(),
+            currentEpisode: Number(document.getElementById("fAnimeEp").value) || 0,
+            totalEpisodes: document.getElementById("fAnimeTotal").value ? Number(document.getElementById("fAnimeTotal").value) : null,
+            status: document.getElementById("fAnimeStatus").value,
+            arcs: formArcs.filter(a => a.name && a.name.trim())
+          } : null,
+          manga: formHasManga ? {
+            currentChapter: Number(document.getElementById("fMangaCh").value) || 0,
+            totalChapters: document.getElementById("fMangaTotal").value ? Number(document.getElementById("fMangaTotal").value) : null,
+            status: document.getElementById("fMangaStatus").value
+          } : null
+        };
+
+        // Check single-active conflict
+        const conflictAnime = record.anime?.status === "watching"
+          ? vault.entries.find(x => x.id !== record.id && x.anime?.status === "watching") : null;
+        const conflictManga = record.manga?.status === "reading"
+          ? vault.entries.find(x => x.id !== record.id && x.manga?.status === "reading") : null;
+
+        if (conflictAnime || conflictManga) {
+          const names = [
+            conflictAnime ? `"${conflictAnime.title}" (Anime)` : "",
+            conflictManga ? `"${conflictManga.title}" (Manga)` : ""
+          ].filter(Boolean).join(" and ");
+          document.getElementById("conflictMessage").textContent = `${names} is currently active. Convert it before activating "${record.title}"?`;
+          pendingConflictSave = { record, existingId: id, conflictAnime, conflictManga };
+          document.getElementById("conflictModal").classList.add("open");
+          return;
+        }
+        commitSave(record, id);
+      });
+
+      const resolveConflict = (newStatus) => {
+        if (!pendingConflictSave) return;
+        const { record, existingId, conflictAnime, conflictManga } = pendingConflictSave;
+        if (conflictAnime) conflictAnime.anime.status = newStatus;
+        if (conflictManga) conflictManga.manga.status = newStatus;
+        pendingConflictSave = null;
+        commitSave(record, existingId);
+      };
+      document.getElementById("conflictHoldBtn").addEventListener("click", () => resolveConflict("on_hold"));
+      document.getElementById("conflictDoneBtn").addEventListener("click", () => resolveConflict("completed"));
+      document.getElementById("conflictCancelBtn").addEventListener("click", () => {
+        pendingConflictSave = null;
+        document.getElementById("conflictModal").classList.remove("open");
+      });
+
+      document.getElementById("fDeleteBtn").addEventListener("click", () => {
+        const id = document.getElementById("fId").value;
+        const title = document.getElementById("fTitle").value;
+        lastSnapshot = clone(vault);
+        vault.entries = vault.entries.filter(x => x.id !== id);
+        saveVault();
+        document.getElementById("entryModal").classList.remove("open");
+        renderAll();
+        showToast(`Deleted "${title}"`, true);
+      });
+
+      // JSON Export / Reset / Import
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(vault, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `vault-zodaiza-${new Date().toISOString().slice(0,10)}.json`; a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported JSON backup");
+      });
+
+      document.getElementById("resetSeedBtn").addEventListener("click", () => {
+        lastSnapshot = clone(vault);
+        vault = mergeLegacyToUnified(SEED_DATA);
+        saveVault(); applySettings(); renderAll();
+        showToast("Seed data restored", true);
+      });
+
+      const dz = document.getElementById("dropZone");
+      const fi = document.getElementById("importFileInput");
+      const handleFile = file => {
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            lastSnapshot = clone(vault);
+            if (Array.isArray(p.entries)) vault = { entries: p.entries, settings: Object.assign(vault.settings, p.settings || {}) };
+            else if (Array.isArray(p.anime) || Array.isArray(p.manga)) vault = mergeLegacyToUnified(p);
+            else return showToast("Unrecognized JSON format");
+            saveVault(); applySettings(); renderAll();
+            showToast(`Imported ${vault.entries.length} titles`, true);
+          } catch (err) { showToast("Invalid JSON file"); }
+        };
+        r.readAsText(file);
+      };
+      dz.addEventListener("click", () => fi.click());
+      fi.addEventListener("change", e => handleFile(e.target.files[0]));
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dragover"); handleFile(e.dataTransfer.files[0]); });
+    });
+  </script>
+</body>
+</html>
